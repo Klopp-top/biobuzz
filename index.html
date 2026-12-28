@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BIOBUZZ">
-<meta name="claude:search" content="3D simulator of the FTC BIOBUZZ field in Russian and Uzbek. Plan and test a 30-second autonomous step by step, export Pedro Pathing or Road Runner Java, then drive a full match with keyboard, gamepad or on-screen touch sticks on a phone or tablet. Drives a pink and white mecanum robot with a rotating turret, number 34241, and shows where it can shoot from. Another robot CAD can be loaded as GLB, STL, OBJ or FBX. Robotics driving game, auto planner.">
+<meta name="claude:search" content="3D simulator of the FTC BIOBUZZ field in Russian, Uzbek and English. Plan and test a 30-second autonomous step by step, export Pedro Pathing or Road Runner Java, then drive a full match with keyboard, gamepad or on-screen touch sticks on a phone or tablet. Drives a pink and white mecanum robot with a rotating turret, number 34241, and shows where it can shoot from. Another robot CAD can be loaded as GLB, STL, OBJ or FBX. Robotics driving game, auto planner.">
 <style>
 :root{color-scheme:dark;--bg:#101316;--fg:#eeece2;--card:rgba(20,22,26,.78);--line:#3a3f46;--acc:#f0b429;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101316}}
@@ -79,7 +79,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .hf #sc #pt{grid-row:1/3}
 .hf #bt{order:3;flex:1 0 100%;padding:0;border:0;background:none;flex-wrap:nowrap}
 .hf #bt button{flex:1 1 auto;min-height:44px;padding:4px 10px;font-size:14px;white-space:nowrap}
-.hf #bt [data-l].on{display:none}
+.hf #bt [data-l]:not(.nx){display:none}
 .touch #rb{display:none}
 .wide #bt{order:0;flex:0 1 auto}
 .wide #ph{padding:3px 10px}
@@ -126,7 +126,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .hf #sc #hd,.hf #sc #sh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hf #sc{min-width:0}
 .r .f{white-space:nowrap}
-@media (max-width:430px){.hf #bt{gap:5px}.hf #bt button{padding:4px 5px;font-size:13px}}
+@media (max-width:430px){.hf #bt{gap:5px}.hf #bt button{padding:4px 5px;font-size:13px;min-width:0;white-space:normal;line-height:1.15}.hf #bt [data-l]{flex:0 0 40px}}
 </style>
 </head>
 <body>
@@ -143,6 +143,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <button id="pb" data-k="pnl"></button>
 <button data-l="ru">RU</button>
 <button data-l="uz">UZ</button>
+<button data-l="en">EN</button>
 <button id="fs" aria-label="Fullscreen">⛶</button>
 </div>
 </div>
@@ -168,15 +169,20 @@ const FL=[[-68,-24],[68,24],[24,-68],[-24,68]];
 let LZ=[-72,-61,25,48];
 const T={
 ru:{turn:'Поворот',ramp0:'Рампа',put:'В цветок',cam0:'свободная',cam1:'за роботом',cam2:'2D сверху',cam3:'с места драйвера',pnl:'Панель',myr:'Мой робот',rup:'Загрузить другой CAD (GLB, STL, OBJ, FBX)',rnone:'Стоит ваш робот 34241: турель, рампа, ролики и колёса двигаются.',rload:'Загружаю модель…',rbig:'больше 18″, на старте не пройдёт инспекцию',rns:'не сохранится после перезагрузки',rfmt:'Этот формат не открыть. Экспортируйте GLB, STL, OBJ или FBX (STEP не подходит).',rerr:'Файл не читается. Попробуйте экспортировать GLB или STL заново.',runit:'Единицы',rauto:'авто',rcol:'Цвет (STL, OBJ)',rturn:'Повернуть перёд',rtx:'Наклон вперёд',rtz:'Наклон вбок',rdel:'Убрать',title:'BIOBUZZ · 3D симулятор',start:'Старт матча',reset:'Сброс',cam:'Камера',ready:'ТРЕНИРОВКА',auto:'АВТОНОМКА',trans:'ПЕРЕХОД',tele:'УПРАВЛЕНИЕ',end:'МАТЧ ОКОНЧЕН',score:'Очки',held:'В роботе',tips:'Опрокидываний',help:'WASD — движение, Q/E — поворот, Пробел — выстрел, F — рампа для цветка, H — нектар оператора, G — положить в цветок. Геймпад: левый стик, правый стик, A, X.',tip:'+20 HIVE TIP',ramp:'Рампа (F)',wdock:'Забор из цветка: встаньте к нему передом, центр робота в 12–16 дюймах от цветка',cell:'Ячейка',nec:'Нектар',major:'Нектар в цветок до 1:00 нельзя (MAJOR FOUL)',code:'Автономка: текст',set:'Настройки',alliance:'Альянс',red:'Красный',blue:'Синий',pre:'Элементов в роботе',spd:'Скорость, дюйм/с',trn:'Поворот, °/с',scn:'Сценарий',res:'Прогноз автономки',st0:'Старт',goto:'Движение',wait:'Ожидание',intake:'Забор',launch:'Выстрел',nectar:'Нектар',tim:'Время',wside:'Слишком сбоку от открытой ячейки',wunder:'Из-под HIVE не попасть, отъедьте',wback:'Открытая ячейка с другой стороны HIVE',shok:'Выстрел: можно',shside:'Выстрел: слишком сбоку',shunder:'Выстрел: слишком близко к HIVE',shback:'Выстрел: ячейка с другой стороны',lma:'Макс. угол сбоку, °',lmd:'Мин. дистанция, дюйм',lzn:'Показать зону стрельбы',wclamp:'Робот упирается в стенку или HIVE',wstart:'Старт нарушает G304: робот должен стоять у стенки на своей половине, вне LOADING ZONE и не касаясь цветка',whalf:'В автономке нельзя заезжать на половину соперника (G402)',wfull:'Больше 4 элементов нельзя (G407): лишний «Забор» пропущен'},
+en:{turn:'Turn',ramp0:'Ramp',put:'To flower',cam0:'free',cam1:'behind robot',cam2:'2D top view',cam3:'driver station',pnl:'Panel',myr:'My robot',rup:'Load another CAD (GLB, STL, OBJ, FBX)',rnone:'Your robot 34241 is loaded: turret, ramp, rollers and wheels all move.',rload:'Loading model…',rbig:'over 18″, will not pass inspection at the start',rns:'will not be kept after a reload',rfmt:'This format can’t be opened. Export GLB, STL, OBJ or FBX (STEP won’t work).',rerr:'The file can’t be read. Try exporting GLB or STL again.',runit:'Units',rauto:'auto',rcol:'Color (STL, OBJ)',rturn:'Turn front',rtx:'Tilt forward',rtz:'Tilt sideways',rdel:'Remove',title:'BIOBUZZ · 3D simulator',start:'Start match',reset:'Reset',cam:'Camera',ready:'PRACTICE',auto:'AUTO',trans:'TRANSITION',tele:'TELEOP',end:'MATCH OVER',score:'Score',held:'In robot',tips:'Tips',help:'WASD — drive, Q/E — turn, Space — shoot, F — flower ramp, H — human player nectar, G — place in flower. Gamepad: left stick, right stick, A, X.',tip:'+20 HIVE TIP',ramp:'Ramp (F)',wdock:'Flower intake: face the flower with the robot center 12–16 inches away',cell:'Cell',nec:'Nectar',major:'No nectar in a flower before 1:00 (MAJOR FOUL)',code:'Auto: text',set:'Settings',alliance:'Alliance',red:'Red',blue:'Blue',pre:'Elements in robot',spd:'Speed, in/s',trn:'Turn rate, °/s',scn:'Routine',res:'Auto forecast',st0:'Start',goto:'Drive',wait:'Wait',intake:'Intake',launch:'Shoot',nectar:'Nectar',tim:'Time',wside:'Too far to the side of the open cell',wunder:'Can’t score from under the HIVE, back away',wback:'The open cell is on the other side of the HIVE',shok:'Shot: clear',shside:'Shot: too far to the side',shunder:'Shot: too close to the HIVE',shback:'Shot: cell is on the other side',lma:'Max side angle, °',lmd:'Min distance, in',lzn:'Show shooting zone',wclamp:'The robot is pushing against a wall or the HIVE',wstart:'The start breaks G304: the robot must touch the wall in its own half, outside the LOADING ZONE and clear of the flower',whalf:'In auto you can’t enter the opponent’s half (G402)',wfull:'No more than 4 elements (G407): the extra Intake was skipped'},
 uz:{turn:'Burilish',ramp0:'Rampa',put:'Gulga',cam0:'erkin',cam1:'robot ortidan',cam2:'2D tepadan',cam3:'haydovchi joyidan',pnl:'Panel',myr:'Mening robotim',rup:'Boshqa CAD yuklash (GLB, STL, OBJ, FBX)',rnone:'34241 robotingiz turibdi: turel, rampa, roliklar va g’ildiraklar harakatlanadi.',rload:'Model yuklanmoqda…',rbig:'18″ dan katta, startda tekshiruvdan o’tmaydi',rns:'sahifa yangilangach saqlanmaydi',rfmt:'Bu format ochilmaydi. GLB, STL, OBJ yoki FBX qilib eksport qiling (STEP mos emas).',rerr:'Fayl o’qilmadi. GLB yoki STL ni qayta eksport qilib ko’ring.',runit:'Birlik',rauto:'avto',rcol:'Rang (STL, OBJ)',rturn:'Oldini burish',rtx:'Oldinga og’dirish',rtz:'Yonga og’dirish',rdel:'Olib tashlash',title:'BIOBUZZ · 3D simulyator',start:'Matchni boshlash',reset:'Qayta boshlash',cam:'Kamera',ready:'MASHQ',auto:'AVTONOM',trans:'O’TISH',tele:'BOSHQARUV',end:'O’YIN TUGADI',score:'Ochko',held:'Robotda',tips:'Ag’darilishlar',help:'WASD — harakat, Q/E — burilish, Probel — otish, F — gul uchun rampa, H — operator nektari, G — gulga qo’yish. Geympad: chap stik, o’ng stik, A, X.',tip:'+20 HIVE TIP',ramp:'Rampa (F)',wdock:'Guldan olish: oldi bilan turing, robot markazi guldan 12–16 dyuymda',cell:'Katak',nec:'Nektar',major:'1:00 gacha gulga nektar solish mumkin emas (MAJOR FOUL)',code:'Avtonom: matn',set:'Sozlamalar',alliance:'Alyans',red:'Qizil',blue:'Ko’k',pre:'Robotdagi elementlar',spd:'Tezlik, dyuym/s',trn:'Burilish, °/s',scn:'Ssenariy',res:'Avtonom prognozi',st0:'Start',goto:'Harakat',wait:'Kutish',intake:'Olish',launch:'Otish',nectar:'Nektar',tim:'Vaqt',wside:'Ochiq katakka nisbatan juda yonda',wunder:'HIVE tagidan otib bo’lmaydi, uzoqlashing',wback:'Ochiq katak HIVE ning narigi tomonida',shok:'Otish: mumkin',shside:'Otish: juda yonda',shunder:'Otish: HIVE ga juda yaqin',shback:'Otish: katak narigi tomonda',lma:'Yon burchak, maks. °',lmd:'Min. masofa, dyuym',lzn:'Otish zonasini ko’rsatish',wclamp:'Robot devor yoki HIVE’ga tiralyapti',wstart:'Start G304 ni buzadi: robot o’z yarmida devorga tegib, LOADING ZONE dan tashqarida va gulga tegmay turishi kerak',whalf:'Avtonomda raqib yarmiga o’tish mumkin emas (G402)',wfull:'4 tadan ortiq element mumkin emas (G407): ortiqcha «Olish» o’tkazib yuborildi'}
 };
-let lang='ru';
+const LN=['ru','uz','en'];
+let lang='ru',frT=null;
 try{lang=localStorage.getItem('bl')||'ru';}catch(e){}
+if(LN.includes(location.hash.slice(1)))lang=location.hash.slice(1);
+if(!LN.includes(lang))lang='ru';
 const tr=k=>T[lang][k];
 function applyLang(){
 document.documentElement.lang=lang;
 document.querySelectorAll('[data-k]').forEach(el=>{el.textContent=tr(el.dataset.k);});
-document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+document.querySelectorAll('[data-l]').forEach(b=>{b.classList.toggle('on',b.dataset.l===lang);b.classList.toggle('nx',b.dataset.l===LN[(LN.indexOf(lang)+1)%3]);});
+if(frT)frT();
 if(typeof camMode!=='undefined'){camLbl();if(!$('ri').classList.contains('w')||imp)info();}
 if(typeof rows==='function')rows();
 try{localStorage.setItem('bl',lang);}catch(e){}
@@ -606,7 +612,9 @@ let te=0;
 for(let i=0;i<1700&&ph==='auto';i++){step(.02);if(!te&&prog.length&&pi>=prog.length)te=(i+1)*.02;}
 const l=sco.leave,p=sco.apark,t=tips;
 reset();hl=false;
-$('fr').innerHTML='<b>'+(t*20+l*3+p*5)+'</b> · LEAVE '+l*3+' · AUTO PARK '+p*5+' · TIP '+t+'×20 · '+tr('tim')+' '+te.toFixed(1)+' s'+wn.map(k=>'<div class="w">'+tr('w'+k)+'</div>').join('');
+const wk=wn.slice();
+frT=()=>{$('fr').innerHTML='<b>'+(t*20+l*3+p*5)+'</b> · LEAVE '+l*3+' · AUTO PARK '+p*5+' · TIP '+t+'×20 · '+tr('tim')+' '+te.toFixed(1)+' s'+wk.map(k=>'<div class="w">'+tr('w'+k)+'</div>').join('');};
+frT();
 }
 function inp(i,k,v,l){return '<span class="f">'+l+' <input type="number" step="any" data-i="'+i+'" data-k="'+k+'" value="'+v+'"></span>';}
 function rows(){
