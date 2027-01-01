@@ -510,7 +510,7 @@ const hm=[0,1,2,3].map(i=>{const m=bmesh('p');m.visible=false;robot.add(m);retur
 const DL=8.75,DW=6.65;
 let RL=DL,RW=DW,RT=0,ta=0,rp=1,rw=false,fd=0;
 const HP=[[-.95,5.25],[1,3.15],[3.6,1.95],[6.5,1.75]];
-function heldPos(){hm.forEach((m,i)=>{if(RT)m.position.set(i%2?1.9:-1.9,RT+1.6,i<2?-1.9:1.9);else m.position.set(HP[i][0],HP[i][1],0);});}
+function heldPos(){hm.forEach((m,i)=>{if(RT&&imp&&imp.nz)m.position.set(i%2?-1.5:1.5,2.9+(i>1?2.8:0),0);else if(RT)m.position.set(i%2?1.9:-1.9,RT+1.6,i<2?-1.9:1.9);else m.position.set(HP[i][0],HP[i][1],0);});}
 heldPos();
 const P0=[];
 [-66,-62,-58,-54].forEach(x=>P0.push([x,-70.5]));
@@ -699,6 +699,7 @@ $('jv').addEventListener('click',java);
 $('ex').addEventListener('change',java);
 const UN={in:1,mm:1/25.4,cm:1/2.54,m:39.3701};
 let imp=null;
+const cap=k=>!imp||!imp.nz||!!imp.nz[k];
 function idb(mode,f){
 return new Promise((ok,no)=>{
 let q;
@@ -717,7 +718,7 @@ const b=$('ri');
 b.className=e?'w':'';
 if(e){b.textContent=e;return;}
 if(!imp){b.textContent=tr('rnone');return;}
-b.textContent=imp.name+': '+imp.d.map(v=>v.toFixed(1)).join(' × ')+'″'+(imp.d.some(v=>v>18.05)?' · '+tr('rbig'):'')+(imp.ns?' · '+tr('rns'):'');
+b.textContent=imp.name+': '+imp.d.map(v=>v.toFixed(1)).join(' × ')+'″'+(imp.d.some(v=>v>18.05)?' · '+tr('rbig'):'')+(imp.nz&&imp.nz.vmax?' · '+imp.nz.vmax+' in/s':'')+(imp.ns?' · '+tr('rns'):'');
 b.className=imp.d.some(v=>v>18.05)?'w':'';
 }
 function setDim(l,w){
@@ -791,8 +792,9 @@ clearR();
 const w=new THREE.Group();
 w.add(r.obj);
 r.obj.traverse(x=>{if(x.isMesh){x.castShadow=n<400;x.receiveShadow=true;}});
-imp={name,buf,ext:r.ext,obj:w,paint:r.paint,o:o||{u:'auto',c:$('rc').value,q:r.ext==='stl'||r.ext==='obj'?[-Math.SQRT1_2,0,0,Math.SQRT1_2]:[0,0,0,1]}};
+imp={name,buf,ext:r.ext,obj:w,paint:r.paint,nz:r.obj.userData&&r.obj.userData.nzx||null,nd:{},o:o||{u:'auto',c:$('rc').value,q:r.ext==='stl'||r.ext==='obj'?[-Math.SQRT1_2,0,0,Math.SQRT1_2]:[0,0,0,1]}};
 rimp.add(w);
+r.obj.traverse(x=>{if(/^nzx_/.test(x.name))imp.nd[x.name.slice(4)]=x;});
 rdef.visible=false;
 $('ru').value=imp.o.u;$('rc').value=imp.o.c;
 paintR();
@@ -838,6 +840,7 @@ if(i&&p.distanceTo(pts[i-1])>.1)bar(pl,pts[i-1],p,.22,plm).castShadow=false;
 }
 function fsc(){return fb.reduce((s,a,j)=>s+(a.includes('n')?2*(fl[j]+a.length)+5:0),0);}
 function dock(){
+if(!cap('arm'))return -1;
 return FL.findIndex(f=>{
 const x=f[0]-rb.x,y=f[1]-rb.y,c=Math.cos(rb.h),q=Math.sin(rb.h),lx=x*c+y*q,ly=y*c-x*q;
 return lx>RL&&lx<RL+8.5&&Math.abs(ly)<3.6;
@@ -855,6 +858,7 @@ if(held.length>=4){if(hl&&!wn.includes('full'))wn.push('full');return;}
 const j=dock();
 if(j>=0){if(fl[j]>0&&rp<.15)scoop(j);return;}
 if(hl&&FL.some(f=>Math.hypot(f[0]-rb.x,f[1]-rb.y)<24)&&!wn.includes('dock'))wn.push('dock');
+if(!cap('intake'))return;
 let bd=32;
 let bb=null;
 balls.forEach(b=>{if(b.st==='floor'){const q=Math.hypot(b.x-rb.x,b.y-rb.y);if(q<bd){bd=q;bb=b;}}});
@@ -880,7 +884,7 @@ if(pi>=prog.length)return;
 const c=prog[pi];
 if(pt===0){
 c.a={x:rb.x,y:rb.y,h:rb.h};c.f=0;
-c.d=c.c==='go'?Math.max(Math.hypot(c.v[0]-rb.x,c.v[1]-rb.y)/cfg.v,Math.abs(wrap((c.v[2]||0)*Math.PI/180-rb.h))/(cfg.w*Math.PI/180)):c.c==='wait'?c.v[0]:c.c==='intake'?.8+.3*c.v[0]:c.c==='launch'?.3+.4*c.v[0]:.2;
+c.d=c.c==='go'?Math.max(Math.hypot(c.v[0]-rb.x,c.v[1]-rb.y)/(imp&&imp.nz&&imp.nz.vmax?Math.min(cfg.v,imp.nz.vmax):cfg.v),Math.abs(wrap((c.v[2]||0)*Math.PI/180-rb.h))/(cfg.w*Math.PI/180)):c.c==='wait'?c.v[0]:c.c==='intake'?.8+.3*c.v[0]:c.c==='launch'?.3+.4*c.v[0]:.2;
 if(c.c==='nectar')human();
 if(c.c==='intake')rw=dock()>=0;
 }
@@ -899,7 +903,7 @@ if(d<cfg.md)return 'under';
 return Math.atan2(dx,o)*180/Math.PI>cfg.ma?'side':'';
 }
 function launch(f){
-if(!can()||!held.length||(cd>0&&!f))return;
+if(!can()||!held.length||(cd>0&&!f)||!cap('shooter'))return;
 const why=shot(rb.x,rb.y);
 if(why){
 if(hl&&!wn.includes(why))wn.push(why);
@@ -907,7 +911,7 @@ if(!hl){toast(tr('w'+why));cd=.6;}
 return;
 }
 const pc=held.shift();cd=.35;
-const dx=HX-rb.x,dy=us*17.5-rb.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)+(Math.random()-.5)*.025;
+const dx=HX-rb.x,dy=us*17.5-rb.y,d=Math.hypot(dx,dy),ang=(imp&&imp.nz&&imp.nz.shooter==='fixed'?rb.h:Math.atan2(dy,dx))+(Math.random()-.5)*.025;
 const H=56.7-10,tn=2*H/d+.5,el=Math.atan(tn),v=Math.sqrt(G*d*d/(2*Math.pow(Math.cos(el),2)*(d*tn-H)));
 const b=spawn(rb.x,rb.y,10,'fly',pc);
 b.vx=v*Math.cos(el)*Math.cos(ang);
@@ -1090,9 +1094,9 @@ gb[1]=gp.buttons[2]?gp.buttons[2].pressed:0;
 }
 fw=Math.max(-1,Math.min(1,fw));st=Math.max(-1,Math.min(1,st));rt=Math.max(-1,Math.min(1,rt));
 }
-const c=Math.cos(rb.h),s=Math.sin(rb.h),k=Math.min(1,dt*8);
-rb.vx+=((fw*c-st*s)*55-rb.vx)*k;
-rb.vy+=((fw*s+st*c)*55-rb.vy)*k;
+const c=Math.cos(rb.h),s=Math.sin(rb.h),k=Math.min(1,dt*8),z=imp&&imp.nz,TV=z&&z.vmax?z.vmax:55,TS=z&&z.vmax?z.smax:55;
+rb.vx+=(fw*c*TV-st*s*TS-rb.vx)*k;
+rb.vy+=(fw*s*TV+st*c*TS-rb.vy)*k;
 rb.w+=(rt*3.2-rb.w)*k;
 rb.x+=rb.vx*dt;rb.y+=rb.vy*dt;rb.h+=rb.w*dt;
 const e=ex(rb.h),f=ey(rb.h),ox=rb.x,oy2=rb.y;
@@ -1132,7 +1136,7 @@ balls.forEach(b=>{
 if(b.st==='gone')return;
 if(b.st==='floor'){
 const gx=b.x-rb.x,gy=b.y-rb.y,cc=Math.cos(rb.h),ss=Math.sin(rb.h),lx=gx*cc+gy*ss,ly=gy*cc-gx*ss,k=RL+PR,kw=RW+PR;
-if(can()&&held.length<4&&lx>RL-3&&lx<RL+5.5&&Math.abs(ly)<5.2){held.push(b.ty);b.st='gone';b.m.visible=false;fxa(b.x,b.y,b.ty);return;}
+if(can()&&cap('intake')&&held.length<4&&lx>RL-3&&lx<RL+5.5&&Math.abs(ly)<5.2){held.push(b.ty);b.st='gone';b.m.visible=false;fxa(b.x,b.y,b.ty);return;}
 if(Math.abs(lx)<k&&Math.abs(ly)<kw){
 let nx=lx,ny=ly;
 if(k-Math.abs(lx)<kw-Math.abs(ly))nx=(lx<0?-1:1)*k;else ny=(ly<0?-1:1)*kw;
@@ -1206,6 +1210,14 @@ J.turret.rotation.y=ta;J.pinion.rotation.y-=mv*2.4;
 if(ph!=='end'){J.fly.rotation.z+=rd*(held.length?28:5);J.feed.rotation.z+=rd*(cd>0?18:0);}
 J.ramp.rotation.z=1.9*rp*rp*(3-2*rp);
 if(ph!=='end'&&held.length<4)['r1','r2','r3','r4'].forEach(k=>{J[k].rotation.z-=rd*18;});
+}
+if(imp){
+const n=imp.nd;
+['w0','w2','w1','w3'].forEach((k,i)=>{if(n[k])n[k].rotation.z-=(sp+(i<2?-dh:dh))/2.05;});
+if(n.turret)n.turret.rotation.y=ta;
+if(n.fly)n.fly.rotation.z-=rd*(held.length?28:5);
+if(n.arm)n.arm.rotation.z=-1.75*(1-rp);
+if(ph!=='end'&&held.length<4)['r0','r1'].forEach(k=>{if(n[k])n[k].rotation.z+=rd*18;});
 }
 zone();
 orb.enabled=camMode===0&&!sk.on;
